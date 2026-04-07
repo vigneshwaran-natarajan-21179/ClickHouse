@@ -85,6 +85,12 @@ Poco::AutoPtr<Poco::XML::Document> getDiskConfigurationFromASTImpl(const ASTs & 
             boost::trim(value_str);
             key_element->setAttribute("from_zk", value_str);
         }
+        else if (startsWith(value_str, "from_keyring"))
+        {
+            value_str = value_str.substr(std::strlen("from_keyring"));
+            boost::trim(value_str);
+            key_element->setAttribute("from_keyring", value_str);
+        }
         else
         {
             Poco::AutoPtr<Poco::XML::Text> value_element(xml_document->createTextNode(value_str));

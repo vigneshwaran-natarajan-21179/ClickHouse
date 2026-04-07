@@ -22,6 +22,7 @@
 #include <Common/StringUtils.h>
 #include <Common/Exception.h>
 #include <Common/XMLUtils.h>
+#include <Common/KeyringUtils.h>
 #include <Common/logger_useful.h>
 #include <base/errnoToString.h>
 #include <base/sort.h>
@@ -618,6 +619,27 @@ void ConfigProcessor::doIncludesRecursive(
         };
 
         process_include(attr_nodes["from_env"], get_env_node, "Env variable is not set: ");
+    }
+
+    if (attr_nodes["from_keyring"]) /// we have Linux kernel keyring subst
+    {
+        /// only allow substitution for nodes with no value and without "replace"
+        if (node->hasChildNodes() && !replace)
+            throw Poco::Exception("Element <" + node->nodeName() + "> has value and does not have 'replace' attribute, can't process from_keyring substitution");
+
+        XMLDocumentPtr keyring_document;
+        auto get_keyring_node = [&](const std::string & name) -> const Node *
+        {
+            std::optional<std::string> secret = DB::fetchFromKeyring(name);
+            if (!secret.has_value())
+                return nullptr;
+
+            /// Enclose payload into a fake <from_keyring> tag to allow pure text substitutions.
+            keyring_document = dom_parser.parseString("<from_keyring>" + *secret + "</from_keyring>");
+            return getRootNode(keyring_document.get());
+        };
+
+        process_include(attr_nodes["from_keyring"], get_keyring_node, "Linux keyring key not found: ");
     }
 
     if (included_something)

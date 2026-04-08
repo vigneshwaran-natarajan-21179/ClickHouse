@@ -68,6 +68,8 @@ public:
     /// 4) If zk_node_cache is non-NULL, replace elements matching the "<foo from_zk="/bar">" pattern with
     ///    "<foo>contents of the /bar ZooKeeper node</foo>".
     ///    If has_zk_includes is non-NULL and there are such elements, set has_zk_includes to true.
+    /// 5) Replace elements matching the "<foo from_keyring="key_name"/>" pattern with
+    ///    "<foo>payload of the Linux kernel keyring 'user' key with description key_name</foo>".
     XMLDocumentPtr processConfig(
         bool * has_zk_includes = nullptr,
         zkutil::ZooKeeperNodeCache * zk_node_cache = nullptr,
@@ -147,7 +149,7 @@ public:
     static std::string decryptValue(const std::string & codec_name, const std::string & value);
 #endif
 
-    static inline const auto SUBSTITUTION_ATTRS = {"incl", "from_zk", "from_env"};
+    static inline const auto SUBSTITUTION_ATTRS = {"incl", "from_zk", "from_env", "from_keyring"};
 
 private:
     const std::string path;

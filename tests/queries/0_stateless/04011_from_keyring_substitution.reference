@@ -1,0 +1,3 @@
+keyring-fetch result: super_s3cr3t_value
+missing key exit code: 1
+extract-from-config result: super_s3cr3t_value
